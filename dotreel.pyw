@@ -1,11 +1,11 @@
-import json, re, secrets, socket, threading, urllib.request, webbrowser, tkinter as tk
+import json, secrets, socket, tkinter as tk
 from pathlib import Path
 from tkinter import filedialog
 import server
+from updater import update
 
 VERSION = "dev"  # the release build writes the tag here
-LATEST = "https://api.github.com/repos/Jimothytibbles/dotreel-server/releases/latest"
-newest = []
+update("Jimothytibbles/dotreel-server", "DotReel.exe", VERSION)
 CFG = Path.home() / ".dotreel.json"
 FONT = ("Consolas", 11)
 GLYPHS = {"D": "1E 11 11 11 11 11 1E", "O": "0E 11 11 11 11 11 0E", "T": "1F 04 04 04 04 04 04",
@@ -18,25 +18,6 @@ except (OSError, ValueError):
 cfg.setdefault("folder", "")
 cfg.setdefault("key", secrets.token_hex(4))
 httpd = None
-
-def check_update():
-    num = lambda v: [int(n) for n in re.findall(r"\d+", v)]
-    try:
-        with urllib.request.urlopen(LATEST, timeout=8) as r:
-            d = json.load(r)
-        # wait until the exe is attached, so the link is never empty
-        if num(d["tag_name"]) > num(VERSION) and any(a["name"] == "DotReel.exe" for a in d["assets"]):
-            newest.append(d)
-    except (OSError, ValueError, KeyError):
-        pass  # offline: check again next launch
-
-def show_update():
-    if checker.is_alive():
-        return root.after(500, show_update)
-    if newest:
-        d = newest[0]
-        b = button(f'Update {d["tag_name"]} available: download', lambda: webbrowser.open(d["html_url"]))
-        b.pack_configure(after=title)
 
 def save():
     CFG.write_text(json.dumps(cfg))
@@ -127,8 +108,4 @@ files = tk.Listbox(root, bg="black", fg="white", font=FONT, highlightbackground=
 files.pack(fill="both", expand=True, pady=3)
 button("Refresh list", refresh)
 refresh()
-if VERSION != "dev":
-    checker = threading.Thread(target=check_update, daemon=True)
-    checker.start()
-    show_update()
 root.mainloop()

@@ -12,6 +12,8 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
+      - run: sed -i "s/^VERSION = \"dev\"/VERSION = \"$GITHUB_REF_NAME\"/" dotreel.pyw
+        shell: bash
       - run: python test_server.py
       - run: pip install pyinstaller==6.16.0
       - run: pyinstaller --onefile --windowed --name DotReel dotreel.pyw
